@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.net.URI;
+import java.time.ZoneId;
 import java.util.Map;
 import java.util.Properties;
 import org.junit.jupiter.api.Test;
@@ -14,6 +15,8 @@ class ApiConfigTest {
     private static final String FILE_URL = "http://file-host:8080";
     private static final String ENV_URL = "http://env-host:8080";
     private static final String SYSTEM_URL = "http://system-host:8080";
+    private static final String FILE_ZONE = "Africa/Accra";
+    private static final String ENV_ZONE = "Europe/Berlin";
 
     @Test
     void baseUrl_comesFromFile_whenNothingOverridesIt() {
@@ -53,8 +56,11 @@ class ApiConfigTest {
 
     @Test
     void resolve_fails_whenNoSourceGivesBaseUrl() {
+        Properties file = new Properties();
+        file.setProperty(ApiConfig.TIME_ZONE_KEY, FILE_ZONE);
+
         IllegalStateException failure = assertThrows(IllegalStateException.class,
-                () -> ApiConfig.resolve(new Properties(), Map.of(), new Properties()));
+                () -> ApiConfig.resolve(file, Map.of(), new Properties()));
 
         assertTrue(failure.getMessage().contains(ApiConfig.BASE_URL_KEY));
     }
@@ -77,9 +83,32 @@ class ApiConfigTest {
         assertTrue(failure.getMessage().contains(malformed));
     }
 
+    @Test
+    void restaurantZone_comesFromFile_andEnvironmentVariableOverridesIt() {
+        Map<String, String> env = Map.of(ApiConfig.TIME_ZONE_ENV, ENV_ZONE);
+
+        ApiConfig fromFile = ApiConfig.resolve(file(FILE_URL), Map.of(), new Properties());
+        ApiConfig fromEnv = ApiConfig.resolve(file(FILE_URL), env, new Properties());
+
+        assertEquals(ZoneId.of(FILE_ZONE), fromFile.restaurantZone());
+        assertEquals(ZoneId.of(ENV_ZONE), fromEnv.restaurantZone());
+    }
+
+    @Test
+    void resolve_fails_whenRestaurantZoneIsUnknown() {
+        Properties file = file(FILE_URL);
+        file.setProperty(ApiConfig.TIME_ZONE_KEY, "Mars/Olympus");
+
+        IllegalStateException failure = assertThrows(IllegalStateException.class,
+                () -> ApiConfig.resolve(file, Map.of(), new Properties()));
+
+        assertTrue(failure.getMessage().contains("Mars/Olympus"));
+    }
+
     private static Properties file(String baseUrl) {
         Properties file = new Properties();
         file.setProperty(ApiConfig.BASE_URL_KEY, baseUrl);
+        file.setProperty(ApiConfig.TIME_ZONE_KEY, FILE_ZONE);
         return file;
     }
 }

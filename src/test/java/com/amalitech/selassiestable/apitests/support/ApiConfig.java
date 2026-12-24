@@ -4,22 +4,30 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.net.URI;
+import java.time.DateTimeException;
+import java.time.ZoneId;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Properties;
 
 /**
- * Where the API under test runs. Read from {@code config.properties} on the test classpath,
- * overridden by the {@value #BASE_URL_ENV} environment variable, which is overridden in turn by
- * the {@value #BASE_URL_KEY} system property.
+ * Where the API under test runs and which time zone its restaurant clock uses. Each setting is
+ * read from {@code config.properties} on the test classpath, overridden by an environment
+ * variable, which is overridden in turn by a system property of the same key as the file.
  */
-public record ApiConfig(URI baseUrl) {
+public record ApiConfig(URI baseUrl, ZoneId restaurantZone) {
 
     /** Key of the base URL in {@code config.properties} and as a system property. */
     public static final String BASE_URL_KEY = "api.baseUrl";
 
     /** Environment variable that overrides the base URL, as set in Docker and CI. */
     public static final String BASE_URL_ENV = "API_BASE_URL";
+
+    /** Key of the restaurant's time zone, which decides what "today" means to the API. */
+    public static final String TIME_ZONE_KEY = "restaurant.timeZone";
+
+    /** Environment variable that overrides the restaurant's time zone. */
+    public static final String TIME_ZONE_ENV = "RESTAURANT_TIME_ZONE";
 
     private static final String CONFIG_FILE = "/config.properties";
 
@@ -29,21 +37,15 @@ public record ApiConfig(URI baseUrl) {
     }
 
     /**
-     * Picks the strongest non-blank base URL from the three sources.
+     * Picks the strongest non-blank value of each setting from the three sources.
      *
-     * @throws IllegalStateException when no source gives a base URL, or it is not absolute
+     * @throws IllegalStateException when a setting is missing or not valid
      */
     static ApiConfig resolve(Properties file, Map<String, String> env, Properties system) {
-        String baseUrl = nonBlank(system.getProperty(BASE_URL_KEY))
-                .or(() -> nonBlank(env.get(BASE_URL_ENV)))
-                .or(() -> nonBlank(file.getProperty(BASE_URL_KEY)))
-                .orElseThrow(() -> new IllegalStateException("No base URL: set " + BASE_URL_KEY
-                        + " in config.properties, or " + BASE_URL_ENV + ", or -D" + BASE_URL_KEY));
-        return new ApiConfig(absoluteUri(baseUrl));
-    }
-
-    private static Optional<String> nonBlank(String value) {
-        return Optional.ofNullable(value).map(String::strip).filter(text -> !text.isEmpty());
+        Sources sources = new Sources(file, env, system);
+        URI baseUrl = absoluteUri(sources.required(BASE_URL_KEY, BASE_URL_ENV));
+        ZoneId zone = zone(sources.required(TIME_ZONE_KEY, TIME_ZONE_ENV));
+        return new ApiConfig(baseUrl, zone);
     }
 
     private static URI absoluteUri(String baseUrl) {
@@ -60,6 +62,14 @@ public record ApiConfig(URI baseUrl) {
         return uri;
     }
 
+    private static ZoneId zone(String zoneId) {
+        try {
+            return ZoneId.of(zoneId);
+        } catch (DateTimeException e) {
+            throw new IllegalStateException("Unknown restaurant time zone: " + zoneId, e);
+        }
+    }
+
     private static Properties readConfigFile() {
         Properties file = new Properties();
         try (InputStream in = ApiConfig.class.getResourceAsStream(CONFIG_FILE)) {
@@ -70,5 +80,20 @@ public record ApiConfig(URI baseUrl) {
             throw new UncheckedIOException("Could not read " + CONFIG_FILE, e);
         }
         return file;
+    }
+
+    private record Sources(Properties file, Map<String, String> env, Properties system) {
+
+        String required(String key, String envName) {
+            return nonBlank(system.getProperty(key))
+                    .or(() -> nonBlank(env.get(envName)))
+                    .or(() -> nonBlank(file.getProperty(key)))
+                    .orElseThrow(() -> new IllegalStateException("Missing setting: set " + key
+                            + " in config.properties, or " + envName + ", or -D" + key));
+        }
+
+        private static Optional<String> nonBlank(String value) {
+            return Optional.ofNullable(value).map(String::strip).filter(text -> !text.isEmpty());
+        }
     }
 }

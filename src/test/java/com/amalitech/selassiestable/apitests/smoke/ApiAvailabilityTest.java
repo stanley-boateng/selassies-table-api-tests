@@ -3,7 +3,8 @@ package com.amalitech.selassiestable.apitests.smoke;
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.instanceOf;
 
-import com.amalitech.selassiestable.apitests.support.ApiSpecResolver;
+import com.amalitech.selassiestable.apitests.support.ApiContract;
+import com.amalitech.selassiestable.apitests.support.ApiParameterResolver;
 import io.qameta.allure.Description;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
@@ -15,10 +16,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-@ExtendWith(ApiSpecResolver.class)
+@ExtendWith(ApiParameterResolver.class)
 class ApiAvailabilityTest {
-
-    private static final String TABLES_PATH = "/api/tables";
 
     @Test
     @DisplayName("Entry check: the API is up and lists its tables")
@@ -29,7 +28,7 @@ class ApiAvailabilityTest {
         given()
                 .spec(api)
         .when()
-                .get(TABLES_PATH)
+                .get(ApiContract.TABLES)
         .then()
                 .statusCode(HttpURLConnection.HTTP_OK)
                 .contentType(ContentType.JSON)
