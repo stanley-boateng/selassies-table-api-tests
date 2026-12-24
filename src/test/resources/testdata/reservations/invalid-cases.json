@@ -1,0 +1,16 @@
+[
+  { "name": "tableId missing", "field": "tableId", "missing": true },
+  { "name": "date missing", "field": "date", "missing": true },
+  { "name": "time missing", "field": "time", "missing": true },
+  { "name": "guestName missing", "field": "guestName", "missing": true },
+  { "name": "phone missing", "field": "phone", "missing": true },
+  { "name": "party of 0", "field": "partySize", "value": 0 },
+  { "name": "party of 21", "field": "partySize", "value": 21 },
+  { "name": "party size not a number", "field": "partySize", "value": "three" },
+  { "name": "guest name empty", "field": "guestName", "value": "" },
+  { "name": "guest name of 101 characters", "field": "guestName", "textLength": 101 },
+  { "name": "phone empty", "field": "phone", "value": "" },
+  { "name": "phone of 101 characters", "field": "phone", "textLength": 101 },
+  { "name": "date not yyyy-MM-dd", "field": "date", "value": "24/12/2026" },
+  { "name": "time not HH:mm", "field": "time", "value": "7pm" }
+]

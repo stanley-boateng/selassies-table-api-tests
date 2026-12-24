@@ -1,0 +1,8 @@
+[
+  { "name": "a typical party of 4", "field": "partySize", "value": 4 },
+  { "name": "smallest party, 1 guest", "field": "partySize", "value": 1 },
+  { "name": "largest party, 20 guests", "field": "partySize", "value": 20 },
+  { "name": "guest name of 1 character", "field": "guestName", "textLength": 1 },
+  { "name": "guest name of 100 characters", "field": "guestName", "textLength": 100 },
+  { "name": "phone of 100 characters", "field": "phone", "textLength": 100 }
+]
