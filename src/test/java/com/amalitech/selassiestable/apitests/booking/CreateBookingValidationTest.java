@@ -158,11 +158,14 @@ class CreateBookingValidationTest {
 
     @Test
     @DisplayName("TC-BKG-09 The longest allowed Idempotency-Key is accepted")
-    @Description("A key exactly at the length limit answers 201.")
+    @Description("A key exactly at the length limit answers 201. The key starts with a fresh "
+            + "UUID, so a rerun against the same API is a new attempt, not a reused key.")
     @Severity(SeverityLevel.NORMAL)
     void keyAtLengthLimit_isAccepted() {
         Slot slot = bookings.slot(tables.create(ApiContract.MAX_PARTY_SIZE));
-        String longestKey = KEY_CHARACTER.repeat(ApiContract.MAX_KEY_LENGTH);
+        String uniqueStart = bookings.newKey();
+        String longestKey = uniqueStart
+                + KEY_CHARACTER.repeat(ApiContract.MAX_KEY_LENGTH - uniqueStart.length());
 
         postWithKey(longestKey, TestData.toJson(bookings.validBody(slot)))
         .then()
