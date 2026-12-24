@@ -1,0 +1,13 @@
+# docker compose up --build --exit-code-from tests
+# Starts the API, runs the suite against it, and exits with the suite's result.
+services:
+  api:
+    build: ./api
+  tests:
+    build: .
+    depends_on:
+      - api
+    environment:
+      API_BASE_URL: http://api:8080
+    volumes:
+      - ./target/allure-results:/suite/target/allure-results

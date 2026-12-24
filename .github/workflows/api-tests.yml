@@ -1,0 +1,50 @@
+name: API tests
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  api-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Build the API under test
+        run: mvn -B -f api/pom.xml -Dmaven.test.skip=true package
+
+      - name: Start the API
+        run: nohup java -jar api/target/*.jar > api.log 2>&1 &
+
+      - name: Wait until the API answers
+        run: curl -sf --retry 30 --retry-delay 2 --retry-connrefused http://localhost:8080/api/tables > /dev/null
+
+      # A failing test fails this step and the build.
+      - name: Run the API test suite
+        run: mvn -B test
+
+      - uses: actions/setup-node@v4
+        if: always()
+        with:
+          node-version: '22'
+
+      - name: Generate the Allure report
+        if: always()
+        run: npx --yes allure@3 generate target/allure-results --output target/allure-report
+
+      - name: Publish test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: api-test-results
+          path: |
+            target/allure-report
+            target/allure-results
+            target/surefire-reports
+            api.log
