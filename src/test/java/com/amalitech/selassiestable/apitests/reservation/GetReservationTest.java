@@ -117,7 +117,7 @@ class GetReservationTest {
     }
 
     @ParameterizedTest(name = "TC-RES-13 [{index}] Malformed date filter is rejected: {0}")
-    @CsvFileSource(resources = "/testdata/reservations/invalid-date-filters.csv",
+    @CsvFileSource(resources = "/testdata/invalid-date-filters.csv",
             numLinesToSkip = 1)
     @Description("A date filter that is not yyyy-MM-dd gets 400 VALIDATION_FAILED.")
     @Severity(SeverityLevel.MINOR)

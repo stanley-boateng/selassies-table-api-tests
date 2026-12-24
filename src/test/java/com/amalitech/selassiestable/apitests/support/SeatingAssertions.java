@@ -1,4 +1,4 @@
-package com.amalitech.selassiestable.apitests.reservation;
+package com.amalitech.selassiestable.apitests.support;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -10,18 +10,18 @@ import java.time.LocalTime;
 import java.util.Map;
 
 /**
- * Checks a {@code ReservationResponse} field by field against what was sent, as the contract
- * promises. Extra fields are ignored on purpose, so a field the API adds later (for example
- * for the waitlist) does not break these checks.
+ * Checks a reservation or booking response field by field against what was sent, as the
+ * contract promises. Extra fields are ignored on purpose, so a field the API adds later (for
+ * example for the waitlist) does not break these checks.
  */
-final class ReservationAssertions {
+public final class SeatingAssertions {
 
-    private ReservationAssertions() {
+    private SeatingAssertions() {
     }
 
     /** Asserts the response has an id and echoes every field of the request. */
-    static void assertEchoes(Map<String, Object> request, JsonPath response) {
-        assertAll("reservation body",
+    public static void assertEchoes(Map<String, Object> request, JsonPath response) {
+        assertAll("response body",
                 () -> assertTrue(response.getLong("id") > 0, "id is a positive number"),
                 () -> assertEquals(number(request.get("tableId")), response.getLong("tableId"),
                         "tableId"),

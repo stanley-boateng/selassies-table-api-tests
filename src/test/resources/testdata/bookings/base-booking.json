@@ -1,5 +1,9 @@
 {
+  "daysAhead": 14,
+  "quietDaysAhead": 60,
+  "time": "19:00",
   "partySize": 2,
-  "guestName": "Kofi Asante",
-  "phone": "0244123456"
+  "guestName": "Test Guest B",
+  "secondGuestName": "Test Guest C",
+  "phone": "0200000002"
 }

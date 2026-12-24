@@ -6,7 +6,10 @@ import java.net.HttpURLConnection;
 public enum HttpError {
     BAD_REQUEST(HttpURLConnection.HTTP_BAD_REQUEST, "Bad Request"),
     NOT_FOUND(HttpURLConnection.HTTP_NOT_FOUND, "Not Found"),
-    CONFLICT(HttpURLConnection.HTTP_CONFLICT, "Conflict");
+    CONFLICT(HttpURLConnection.HTTP_CONFLICT, "Conflict"),
+    GONE(HttpURLConnection.HTTP_GONE, "Gone"),
+    UNSUPPORTED_MEDIA_TYPE(HttpURLConnection.HTTP_UNSUPPORTED_TYPE, "Unsupported Media Type"),
+    UNPROCESSABLE_CONTENT(Status.UNPROCESSABLE_CONTENT, "Unprocessable Content");
 
     private final int status;
     private final String reasonPhrase;
@@ -24,5 +27,10 @@ public enum HttpError {
     /** The standard reason phrase for the status. */
     public String reasonPhrase() {
         return reasonPhrase;
+    }
+
+    /** Status codes that {@link HttpURLConnection} has no constant for. */
+    private static final class Status {
+        private static final int UNPROCESSABLE_CONTENT = 422;
     }
 }

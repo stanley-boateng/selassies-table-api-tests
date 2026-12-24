@@ -4,6 +4,7 @@ import static io.restassured.RestAssured.given;
 
 import com.amalitech.selassiestable.apitests.support.ApiContract;
 import com.amalitech.selassiestable.apitests.support.RestaurantCalendar;
+import com.amalitech.selassiestable.apitests.support.Slot;
 import com.amalitech.selassiestable.apitests.support.TestData;
 import com.fasterxml.jackson.core.type.TypeReference;
 import io.qameta.allure.Step;
@@ -16,7 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /** Builds valid reservation bodies from test data, and makes reservations as preconditions. */
-class ReservationFixture {
+public class ReservationFixture {
 
     private static final String BASE_RESERVATION = "reservations/base-reservation.json";
 
@@ -24,7 +25,8 @@ class ReservationFixture {
     private final RestaurantCalendar calendar;
     private final ReservationTemplate template;
 
-    ReservationFixture(RequestSpecification api, RestaurantCalendar calendar) {
+    /** Creates the fixture for the API behind the given spec, dating bodies by the calendar. */
+    public ReservationFixture(RequestSpecification api, RestaurantCalendar calendar) {
         this.api = api;
         this.calendar = calendar;
         this.template = TestData.read(BASE_RESERVATION, new TypeReference<>() { });
@@ -37,10 +39,15 @@ class ReservationFixture {
 
     /** A valid body for the table, on the template's date at the given time. */
     Map<String, Object> validBodyAt(long tableId, LocalTime time) {
+        return validBodyFor(new Slot(tableId, date(), time));
+    }
+
+    /** A valid body for the given slot, with the template's party and guest. */
+    public Map<String, Object> validBodyFor(Slot slot) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("tableId", tableId);
-        body.put("date", date().toString());
-        body.put("time", time.toString());
+        body.put("tableId", slot.tableId());
+        body.put("date", slot.date().toString());
+        body.put("time", slot.time().toString());
         body.put("partySize", template.partySize());
         body.put("guestName", template.guestName());
         body.put("phone", template.phone());
@@ -59,7 +66,7 @@ class ReservationFixture {
 
     /** Makes the reservation and returns the API's response body. */
     @Step("Precondition: make a reservation")
-    JsonPath create(Map<String, Object> body) {
+    public JsonPath create(Map<String, Object> body) {
         return given()
                 .spec(api)
                 .body(TestData.toJson(body))

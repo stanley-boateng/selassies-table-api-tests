@@ -16,6 +16,8 @@ import com.amalitech.selassiestable.apitests.support.BookingFixture;
 import com.amalitech.selassiestable.apitests.support.FieldCase;
 import com.amalitech.selassiestable.apitests.support.HttpError;
 import com.amalitech.selassiestable.apitests.support.RestaurantCalendar;
+import com.amalitech.selassiestable.apitests.support.SeatingAssertions;
+import com.amalitech.selassiestable.apitests.support.Slot;
 import com.amalitech.selassiestable.apitests.support.TableFixture;
 import com.amalitech.selassiestable.apitests.support.TestData;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -54,7 +56,7 @@ class CreateReservationTest {
         this.api = api;
         this.calendar = calendar;
         this.tables = new TableFixture(api);
-        this.bookings = new BookingFixture(api);
+        this.bookings = new BookingFixture(api, calendar);
         this.reservations = new ReservationFixture(api, calendar);
     }
 
@@ -90,7 +92,7 @@ class CreateReservationTest {
 
         long id = response.jsonPath().getLong("id");
         assertAll(
-                () -> ReservationAssertions.assertEchoes(request, response.jsonPath()),
+                () -> SeatingAssertions.assertEchoes(request, response.jsonPath()),
                 () -> assertTrue(response.header("Location").endsWith("/" + id),
                         "Location ends with the new id " + id));
     }
@@ -190,7 +192,7 @@ class CreateReservationTest {
     void reservationOverlappingBooking_isRejectedWith409() {
         long tableId = tables.create(ApiContract.MAX_PARTY_SIZE);
         LocalTime bookedAt = reservations.seatingTime();
-        bookings.book(tableId, reservations.date(), bookedAt);
+        bookings.book(new Slot(tableId, reservations.date(), bookedAt));
         LocalTime withinSeating = bookedAt.plus(ApiContract.SEATING.dividedBy(2));
         Map<String, Object> request = reservations.validBodyAt(tableId, withinSeating);
 

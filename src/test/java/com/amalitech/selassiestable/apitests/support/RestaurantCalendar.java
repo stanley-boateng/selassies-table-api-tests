@@ -2,6 +2,8 @@ package com.amalitech.selassiestable.apitests.support;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
 
 /**
  * Turns the day offsets in test data into real dates, using the restaurant's time zone so that
@@ -19,5 +21,10 @@ public class RestaurantCalendar {
     /** Returns the restaurant's date the given number of days from today; negative is past. */
     public LocalDate daysFromToday(int days) {
         return LocalDate.now(clock).plusDays(days);
+    }
+
+    /** The restaurant's local date and time one hour ago, to the minute. */
+    public LocalDateTime anHourAgo() {
+        return LocalDateTime.now(clock).minusHours(1).truncatedTo(ChronoUnit.MINUTES);
     }
 }

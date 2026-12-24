@@ -11,6 +11,7 @@ import com.amalitech.selassiestable.apitests.support.ApiParameterResolver;
 import com.amalitech.selassiestable.apitests.support.FieldCase;
 import com.amalitech.selassiestable.apitests.support.HttpError;
 import com.amalitech.selassiestable.apitests.support.RestaurantCalendar;
+import com.amalitech.selassiestable.apitests.support.SeatingAssertions;
 import com.amalitech.selassiestable.apitests.support.TableFixture;
 import com.amalitech.selassiestable.apitests.support.TestData;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -78,7 +79,7 @@ class UpdateReservationTest {
 
         JsonPath fetched = given().spec(api).get(ONE_RESERVATION, id).jsonPath();
         assertAll(
-                () -> ReservationAssertions.assertEchoes(change, response),
+                () -> SeatingAssertions.assertEchoes(change, response),
                 () -> assertEquals(id, response.getLong("id"), "id is unchanged"),
                 () -> assertEquals(response.getMap(""), fetched.getMap(""),
                         "GET shows the change"));

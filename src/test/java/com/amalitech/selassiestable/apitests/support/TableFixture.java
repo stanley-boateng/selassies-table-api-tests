@@ -2,11 +2,9 @@ package com.amalitech.selassiestable.apitests.support;
 
 import static io.restassured.RestAssured.given;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import io.qameta.allure.Step;
 import io.restassured.specification.RequestSpecification;
 import java.net.HttpURLConnection;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
@@ -27,8 +25,7 @@ public class TableFixture {
     /** Adds a table with the given number of seats and returns its id. */
     @Step("Precondition: add a table with {seats} seats")
     public long create(int seats) {
-        Map<String, Object> table = new LinkedHashMap<>(
-                TestData.read(BASE_TABLE, new TypeReference<Map<String, Object>>() { }));
+        Map<String, Object> table = TestData.readMap(BASE_TABLE);
         table.put("seats", seats);
         return given()
                 .spec(api)
