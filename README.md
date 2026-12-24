@@ -69,7 +69,11 @@ code is the suite's result, and Allure results land in `target/allure-results`.
    not gate;
 3. always generates the Allure report and uploads it, with the raw results, Surefire reports and
    the API log, as the `api-test-results` artifact;
-4. in a second job, runs the same suite through `docker compose`.
+4. in a second job, runs the same suite through `docker compose`;
+5. on `main`, publishes the Allure report to GitHub Pages, even when tests fail.
+
+The report's address is `https://<owner>.github.io/<repo>/`. Pages must be turned on once:
+**Settings → Pages → Source: GitHub Actions**.
 
 ## Postman
 
