@@ -69,7 +69,7 @@ Together these cover GET, POST, PUT and DELETE.
 
 ### 3.1 Approach
 
-- Automated, black-box functional tests over HTTP, written with REST Assured and JUnit 5 in
+- Automated, black-box functional tests over HTTP, written with REST Assured and JUnit 6 in
   given/when/then form. Postman was used first to explore the endpoints and is kept as a
   companion collection.
 - **Risk-based priority.** Cases are ranked by harm to the restaurant:
@@ -153,9 +153,9 @@ Unless a row says otherwise:
 ## 5. Test cases
 
 **Shared precondition:** the API is running and reachable at the configured base URL. "Own
-table" means a table the test created first (default 4 seats). "Valid booking" means a booking
-body from `testdata/bookings/valid.json` for the own table, 7 days ahead at 19:00, with a new
-`Idempotency-Key`.
+table" means a table the test created first (20 seats unless the case says otherwise). "Valid
+booking" means a booking body from `testdata/bookings/base-booking.json` for the own table,
+14 days ahead at 19:00, with a new `Idempotency-Key`.
 
 **Actual result** is recorded per run in the Allure report, against each test ID. Pass and
 fail results are not copied into this table.
@@ -172,13 +172,13 @@ fail results are not copied into this table.
 | ID | Scenario and steps | Type | Precondition | Test data | Expected result |
 |---|---|---|---|---|---|
 | TC-BKG-01 | Book a free table | Positive | Own table | Valid booking | 201; `Location` ends `/api/bookings/{id}`; body has `id`, sent fields, `status: CONFIRMED`; no `Idempotent-Replayed` header; `GET` of `Location` returns the same body |
-| TC-BKG-02 | Party size at the limits of the table and of 1 to 20 | Edge | Own table with 20 seats | partySize 1, 20 | 201 for each |
+| TC-BKG-02 | Valid values at the field limits | Edge | Own table with 20 seats | `testdata/bookings/valid-cases.json`: partySize 1, 20; name of 100 characters; phone of 7 or 15 digits, or with a country code | 201 for each; body echoes the sent fields |
 | TC-BKG-03 | Party size outside 1 to 20 | Negative | Own table | partySize 0, 21 | 400 `VALIDATION_FAILED`; `fields.partySize` present |
 | TC-BKG-04 | Party larger than the table | Negative | Own table, 4 seats | partySize 4 (201), 5 | 5: 422 `PARTY_TOO_LARGE` |
 | TC-BKG-05 | Date limits | Edge / Negative | Own table | yesterday, today + 90, today + 91 | today + 90: 201; others: 400 with `fields.date` |
 | TC-BKG-06 | Last seating limit | Edge / Negative | Own table | 22:00, 22:01 | 22:00: 201; 22:01: 400 with `fields.time` |
 | TC-BKG-07 | Start earlier today (in the past) | Negative | Own table | today, an hour before now | 400 `VALIDATION_FAILED` |
-| TC-BKG-08 | Missing or invalid fields, one at a time | Negative | Own table | `testdata/bookings/invalid.csv`: each required field missing; name blank or 101 characters; phone 6 or 16 digits, or letters; malformed date or time | 400; `fields` names the field |
+| TC-BKG-08 | Missing or invalid fields, one at a time | Negative | Own table | `testdata/bookings/invalid-cases.json`: each required field missing; name blank or 101 characters; phone 6 or 16 digits, or letters; malformed date or time | 400; `fields` names the field |
 | TC-BKG-09 | `Idempotency-Key` limits | Edge / Negative | Own table | key missing, blank, 255 characters, 256 characters | 255: 201; others: 400 with `fields.Idempotency-Key` |
 | **TC-BKG-10** | **Retry safety.** Send a valid booking. Send it again with the same key and the same body. List the bookings for that date | **Positive (P1)** | Own table | Valid booking, one key | Both 201 with the same `id`, body and `Location`; second response has `Idempotent-Replayed: true`; the date list holds exactly one booking for that table and time |
 | TC-BKG-11 | Retry with the same key and a reordered or re-spaced JSON body | Edge | Own table | Same values, fields in another order | 201, same `id`, `Idempotent-Replayed: true` |
@@ -222,8 +222,8 @@ fail results are not copied into this table.
 
 | ID | Scenario and steps | Type | Precondition | Test data | Expected result |
 |---|---|---|---|---|---|
-| TC-RES-01 | Make a reservation | Positive | Own table | `testdata/reservations/valid.json` | 201; `Location` ends `/api/reservations/{id}`; body echoes the sent fields with an `id` |
-| TC-RES-02 | Invalid fields | Negative | Own table | `testdata/reservations/invalid.csv`: required fields missing; partySize 0, 21; name blank or 101 characters | 400; `fields` names the field |
+| TC-RES-01 | Make a reservation | Positive | Own table | `testdata/reservations/valid-cases.json` | 201; `Location` ends `/api/reservations/{id}`; body echoes the sent fields with an `id` |
+| TC-RES-02 | Invalid fields | Negative | Own table | `testdata/reservations/invalid-cases.json`: required fields missing; partySize 0, 21; name blank or 101 characters | 400; `fields` names the field |
 | TC-RES-03 | Unknown table | Negative | None | tableId that does not exist | 404 `NOT_FOUND` |
 | TC-RES-04 | Slot taken by another reservation | Negative | Own table reserved at 19:00 | Second reservation at 19:00 | 409 `SLOT_TAKEN` |
 | TC-RES-05 | Slot taken by a booking | Negative | Own table booked at 19:00 | Reservation at 20:00 | 409 `SLOT_TAKEN` |
@@ -235,7 +235,7 @@ fail results are not copied into this table.
 | TC-RES-20 | Change a reservation | Positive | Reservation made | New time and party size | 200; body shows the changes; `GET` shows them too |
 | TC-RES-21 | Move a reservation within its own window | Edge | Reservation at 19:00 | Same table at 19:30 | 200 (it does not clash with itself) |
 | TC-RES-22 | Move onto a taken slot | Negative | Two reservations on the own table, 17:00 and 20:00 | Move the 17:00 one to 19:00 | 409 `SLOT_TAKEN`; original unchanged |
-| TC-RES-23 | Change with invalid fields | Negative | Reservation made | Invalid values from `invalid.csv` | 400 |
+| TC-RES-23 | Change with invalid fields | Negative | Reservation made | Invalid values from `invalid-cases.json` | 400 |
 | TC-RES-24 | Change an unknown reservation, or point it at an unknown table | Negative | Reservation made for the second case | Unknown id; unknown tableId | 404 `NOT_FOUND` |
 | TC-RES-30 | Delete a reservation | Positive | Reservation made | Its id | 204; `GET` then 404 |
 | TC-RES-31 | Delete an unknown reservation | Negative | None | id that does not exist | 404 `NOT_FOUND` |
@@ -280,7 +280,7 @@ catch it.
 | API under test | `spring-web-a-selassies-table` 1.0.0 (Spring Boot 4.1.2, Java 21), in-memory storage, time zone Africa/Accra |
 | Base URL | `api.baseUrl` in `config.properties`, overridden by `API_BASE_URL`. Never written in a test class |
 | Java and build | JDK 21, Maven |
-| Test libraries | REST Assured, JUnit 5 (Jupiter, parameterized tests), Allure JUnit 5 and Allure REST Assured, OpenAPI response validation. Exact versions are pinned in `pom.xml` |
+| Test libraries | REST Assured, JUnit 6 (Jupiter, parameterized tests), Allure JUnit (allure-jupiter) and Allure REST Assured, OpenAPI response validation. Exact versions are pinned in `pom.xml` |
 | Exploration | Postman, collection in `postman/` |
 | Reporting | Allure report, generated on every run |
 | Pipeline | Docker (test suite image), GitHub Actions on every push |
