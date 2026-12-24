@@ -19,6 +19,7 @@
         <allure.version>3.2.0</allure.version>
         <jackson.version>2.23.1</jackson.version>
         <aspectj.version>1.9.27</aspectj.version>
+        <openapi-validator.version>3.0.0</openapi-validator.version>
 
         <maven-compiler-plugin.version>3.16.0</maven-compiler-plugin.version>
         <maven-surefire-plugin.version>3.7.0</maven-surefire-plugin.version>
@@ -82,6 +83,20 @@
             <artifactId>aspectjweaver</artifactId>
             <version>${aspectj.version}</version>
             <scope>test</scope>
+        </dependency>
+        <!-- Checks every response against the API's OpenAPI document. It is built against
+             REST Assured 5, so its own copy is left out in favour of the version above. -->
+        <dependency>
+            <groupId>com.atlassian.oai</groupId>
+            <artifactId>openapi-request-validator-restassured</artifactId>
+            <version>${openapi-validator.version}</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.rest-assured</groupId>
+                    <artifactId>rest-assured</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
     </dependencies>
 
