@@ -1,9 +1,13 @@
 {
-  "daysAhead": 14,
-  "quietDaysAhead": 60,
-  "time": "19:00",
-  "partySize": 2,
-  "guestName": "Test Guest B",
-  "secondGuestName": "Test Guest C",
-  "phone": "0200000002"
+  "body": {
+    "time": "19:00",
+    "partySize": 2,
+    "guestName": "Test Guest B",
+    "phone": "0200000002"
+  },
+  "fixture": {
+    "daysAhead": 14,
+    "quietDaysAhead": 60,
+    "secondGuestName": "Test Guest C"
+  }
 }

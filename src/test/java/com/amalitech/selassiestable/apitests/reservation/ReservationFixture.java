@@ -34,7 +34,7 @@ public class ReservationFixture {
 
     /** A valid body for the table, on the template's date and at its time. */
     Map<String, Object> validBody(long tableId) {
-        return validBodyAt(tableId, template.seatingTime());
+        return validBodyAt(tableId, seatingTime());
     }
 
     /** A valid body for the table, on the template's date at the given time. */
@@ -48,20 +48,20 @@ public class ReservationFixture {
         body.put("tableId", slot.tableId());
         body.put("date", slot.date().toString());
         body.put("time", slot.time().toString());
-        body.put("partySize", template.partySize());
-        body.put("guestName", template.guestName());
-        body.put("phone", template.phone());
+        body.put("partySize", template.body().partySize());
+        body.put("guestName", template.body().guestName());
+        body.put("phone", template.body().phone());
         return body;
     }
 
     /** The date every valid body uses. */
     LocalDate date() {
-        return calendar.daysFromToday(template.daysAhead());
+        return calendar.daysFromToday(template.fixture().daysAhead());
     }
 
     /** The time every valid body uses unless a test picks another. */
     LocalTime seatingTime() {
-        return template.seatingTime();
+        return LocalTime.parse(template.body().time());
     }
 
     /** Makes the reservation and returns the API's response body. */
@@ -76,11 +76,13 @@ public class ReservationFixture {
                 .extract().jsonPath();
     }
 
-    private record ReservationTemplate(int daysAhead, String time, int partySize,
-                                       String guestName, String phone) {
+    /** base-reservation.json: the request fields, apart from the settings only the fixture uses. */
+    private record ReservationTemplate(BodyFields body, FixtureSettings fixture) {
+    }
 
-        LocalTime seatingTime() {
-            return LocalTime.parse(time);
-        }
+    private record BodyFields(String time, int partySize, String guestName, String phone) {
+    }
+
+    private record FixtureSettings(int daysAhead) {
     }
 }

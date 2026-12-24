@@ -40,18 +40,18 @@ public class BookingFixture {
 
     /** The template's date and time on the given table. */
     public Slot slot(long tableId) {
-        return new Slot(tableId, calendar.daysFromToday(template.daysAhead()),
-                LocalTime.parse(template.time()));
+        return new Slot(tableId, calendar.daysFromToday(template.fixture().daysAhead()),
+                LocalTime.parse(template.body().time()));
     }
 
     /** A date within the booking window that no test books, so its list is empty. */
     public LocalDate quietDate() {
-        return calendar.daysFromToday(template.quietDaysAhead());
+        return calendar.daysFromToday(template.fixture().quietDaysAhead());
     }
 
     /** The party size every valid body uses. */
     public int partySize() {
-        return template.partySize();
+        return template.body().partySize();
     }
 
     /** A valid body for the slot, with the template's party and guest. */
@@ -60,16 +60,16 @@ public class BookingFixture {
         body.put("tableId", slot.tableId());
         body.put("date", slot.date().toString());
         body.put("time", slot.time().toString());
-        body.put("partySize", template.partySize());
-        body.put("guestName", template.guestName());
-        body.put("phone", template.phone());
+        body.put("partySize", template.body().partySize());
+        body.put("guestName", template.body().guestName());
+        body.put("phone", template.body().phone());
         return body;
     }
 
     /** A valid body for the slot under a second guest's name, as a different party would send. */
     public Map<String, Object> validBodyForSecondGuest(Slot slot) {
         Map<String, Object> body = validBody(slot);
-        body.put("guestName", template.secondGuestName());
+        body.put("guestName", template.fixture().secondGuestName());
         return body;
     }
 
@@ -117,8 +117,13 @@ public class BookingFixture {
                 .then().statusCode(HttpURLConnection.HTTP_NO_CONTENT);
     }
 
-    private record BookingTemplate(int daysAhead, int quietDaysAhead, String time,
-                                   int partySize, String guestName, String secondGuestName,
-                                   String phone) {
+    /** base-booking.json: the request fields, apart from the settings only the fixture uses. */
+    private record BookingTemplate(BodyFields body, FixtureSettings fixture) {
+    }
+
+    private record BodyFields(String time, int partySize, String guestName, String phone) {
+    }
+
+    private record FixtureSettings(int daysAhead, int quietDaysAhead, String secondGuestName) {
     }
 }
