@@ -213,10 +213,10 @@ fail results are not copied into this table.
 
 | ID | Scenario and steps | Type | Precondition | Test data | Expected result |
 |---|---|---|---|---|---|
-| TC-AVL-01 | Free tables for a party | Positive | Own tables with 2 and 6 seats, both free | partySize 2 at a free time | 200; includes both own tables; list ordered by seats, smallest first |
+| TC-AVL-01 | Free tables for a party | Positive | Own tables with 2 and 20 seats, both free | partySize 2 at a free time | 200; includes both own tables; list ordered by seats, smallest first |
 | TC-AVL-02 | A booked table is not offered | Positive | Own table booked at 19:00 | Same date, 19:30 | 200; that table absent |
-| TC-AVL-03 | Only tables that fit are offered | Edge | Own tables with 4 and 6 seats, both free | partySize 5 | 200; 6-seat table present, 4-seat table absent; every listed table has at least 5 seats |
-| TC-AVL-04 | Invalid parameters | Negative | None | missing parameter; partySize 0, 21; time 22:01; date today + 91 | 400 `VALIDATION_FAILED` |
+| TC-AVL-03 | Only tables that fit are offered | Edge | Own tables with 19 and 20 seats, both free | partySize 20 | 200; 20-seat table present, 19-seat table absent; every listed table has at least 20 seats |
+| TC-AVL-04 | Invalid parameters | Negative | None | `testdata/availability/invalid-queries.json`: each parameter missing; partySize 0, 21, not a number; malformed date or time. Also time 22:01; date yesterday, today + 91 | 400 `VALIDATION_FAILED`; `fields` names the parameter |
 
 ### 5.5 Reservations (existing routes)
 
@@ -244,12 +244,12 @@ fail results are not copied into this table.
 
 | ID | Scenario and steps | Type | Precondition | Test data | Expected result |
 |---|---|---|---|---|---|
-| TC-TBL-01 | Add a table | Positive | None | `testdata/tables/valid.json` | 201; `Location` ends `/api/tables/{id}`; body echoes label, seats, area |
-| TC-TBL-02 | Invalid table | Negative | None | `testdata/tables/invalid.csv`: label or area blank or 101 characters; seats 0, 21 | 400; `fields` names the field |
-| TC-TBL-03 | Seats at the limits | Edge | None | seats 1, 20; label 100 characters | 201 |
+| TC-TBL-01 | Add a table | Positive | None | `testdata/tables/base-table.json`, 20 seats | 201; `Location` ends `/api/tables/{id}`; body echoes label, seats, area |
+| TC-TBL-02 | Invalid table | Negative | None | `testdata/tables/invalid-cases.json`: label or area missing, blank or 101 characters; seats missing, 0, 21 or not a number | 400; `fields` names the field |
+| TC-TBL-03 | Values at the field limits | Edge | None | `testdata/tables/valid-cases.json`: seats 1, 20; label 1 and 100 characters; area 100 characters | 201; body echoes the sent fields |
 | TC-TBL-10 | List and fetch tables | Positive | Own table | Its id | List contains it; `GET` returns it |
 | TC-TBL-11 | Fetch an unknown table | Negative | None | id that does not exist | 404 `NOT_FOUND` |
-| TC-TBL-20 | Change a table | Positive | Own table | New label and seats | 200; changes visible on `GET` |
+| TC-TBL-20 | Change a table | Positive | Own table | `testdata/tables/update-changes.json` | 200; same id; changes visible on `GET` |
 | TC-TBL-21 | Change with invalid values, or an unknown table | Negative | Own table | Invalid values; unknown id | 400; 404 |
 | TC-TBL-30 | Remove a table | Positive | Own table | Its id | 204; `GET` then 404 |
 | TC-TBL-31 | Remove an unknown table | Negative | None | id that does not exist | 404 `NOT_FOUND` |
