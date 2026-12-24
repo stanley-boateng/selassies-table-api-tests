@@ -24,6 +24,9 @@ public final class ApiContract {
     /** Header on a 201 that points at the new resource. */
     public static final String LOCATION = "Location";
 
+    /** Header on a 405 that lists the methods the path does accept. */
+    public static final String ALLOW = "Allow";
+
     /** Header a booking request must carry; the same value on a retry means the same attempt. */
     public static final String IDEMPOTENCY_KEY = "Idempotency-Key";
 
@@ -32,6 +35,9 @@ public final class ApiContract {
 
     /** Header set to {@code true} on a 201 that replays an earlier booking. */
     public static final String IDEMPOTENT_REPLAYED = "Idempotent-Replayed";
+
+    /** Header on a 409 REQUEST_IN_PROGRESS: seconds to wait before retrying. */
+    public static final String RETRY_AFTER = "Retry-After";
 
     /** How long a party holds its table. Two seatings on one table clash when closer than this. */
     public static final Duration SEATING = Duration.ofHours(2);
@@ -54,12 +60,16 @@ public final class ApiContract {
     public static final String NOT_FOUND = "NOT_FOUND";
     /** Error code for a seating that overlaps one already held on the table. */
     public static final String SLOT_TAKEN = "SLOT_TAKEN";
+    /** Error code for a retry that arrives while the first attempt is still running. */
+    public static final String REQUEST_IN_PROGRESS = "REQUEST_IN_PROGRESS";
     /** Error code for an idempotency key sent again with a different body. */
     public static final String KEY_REUSED = "KEY_REUSED";
     /** Error code for a booking that has been cancelled. */
     public static final String BOOKING_CANCELLED = "BOOKING_CANCELLED";
     /** Error code for a party larger than the table's seats. */
     public static final String PARTY_TOO_LARGE = "PARTY_TOO_LARGE";
+    /** Error code for a method the path does not accept. */
+    public static final String METHOD_NOT_ALLOWED = "METHOD_NOT_ALLOWED";
     /** Error code for a body sent with a media type other than JSON. */
     public static final String UNSUPPORTED_MEDIA_TYPE = "UNSUPPORTED_MEDIA_TYPE";
 

@@ -258,9 +258,9 @@ fail results are not copied into this table.
 
 | ID | Scenario and steps | Type | Precondition | Test data | Expected result |
 |---|---|---|---|---|---|
-| TC-GEN-01 | Wrong verb on a path | Negative | None | `PATCH /api/bookings/{id}`, `PUT /api/bookings` | 405 `METHOD_NOT_ALLOWED`; `Allow` header lists the allowed verbs |
+| TC-GEN-01 | Wrong verb on a path | Negative | None | `testdata/general/wrong-methods.csv`: `PATCH /api/bookings/{id}`, `PUT /api/bookings`, `DELETE /api/tables` | 405 `METHOD_NOT_ALLOWED`; `Allow` header lists exactly the allowed verbs |
 | TC-GEN-02 | Unknown path | Negative | None | `/api/unknown` | 404 `NOT_FOUND` in the `ApiError` shape |
-| TC-GEN-03 | Every documented response matches the OpenAPI spec | Positive | None | Applied as a filter to every request in the suite | No schema violation in any response |
+| TC-GEN-03 | Every response matches the OpenAPI spec | Positive | None | The API's OpenAPI document, saved in `src/test/resources/openapi`, applied as a filter to every request in the suite; request checks off so negative tests can send bad input | No undocumented status and no schema violation in any response; unit tests prove the check rejects a wrongly typed field and an undocumented status |
 
 ### 5.8 Concurrency (improvement beyond the brief)
 

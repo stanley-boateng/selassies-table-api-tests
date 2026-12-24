@@ -16,6 +16,7 @@ import com.amalitech.selassiestable.apitests.support.TestData;
 import com.fasterxml.jackson.core.type.TypeReference;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
+import io.qameta.allure.Issue;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.restassured.http.ContentType;
@@ -216,8 +217,11 @@ class CreateBookingValidationTest {
     @Test
     @DisplayName("TC-BKG-16 A body sent as plain text is rejected with 415")
     @Description("A valid booking sent with Content-Type text/plain gets 415 "
-            + "UNSUPPORTED_MEDIA_TYPE in the usual error shape.")
+            + "UNSUPPORTED_MEDIA_TYPE in the usual error shape. Known defect DEF-01: the "
+            + "OpenAPI document does not list this 415, so the contract check fails this test "
+            + "until the API documents it.")
     @Severity(SeverityLevel.MINOR)
+    @Issue("DEF-01")
     void plainTextBody_isRejectedWith415() {
         Slot slot = bookings.slot(tables.create(ApiContract.MAX_PARTY_SIZE));
 

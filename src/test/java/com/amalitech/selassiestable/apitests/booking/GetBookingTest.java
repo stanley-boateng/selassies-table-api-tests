@@ -12,6 +12,7 @@ import com.amalitech.selassiestable.apitests.support.RestaurantCalendar;
 import com.amalitech.selassiestable.apitests.support.TableFixture;
 import io.qameta.allure.Description;
 import io.qameta.allure.Feature;
+import io.qameta.allure.Issue;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
 import io.restassured.http.ContentType;
@@ -72,8 +73,11 @@ class GetBookingTest {
 
     @Test
     @DisplayName("TC-BKG-31 Reading a booking by a malformed id answers 400")
-    @Description("GET with an id that is not a number gets 400 VALIDATION_FAILED.")
+    @Description("GET with an id that is not a number gets 400 VALIDATION_FAILED. Known "
+            + "defect DEF-01: the OpenAPI document does not list this 400, so the contract "
+            + "check fails this test until the API documents it.")
     @Severity(SeverityLevel.MINOR)
+    @Issue("DEF-01")
     void malformedId_isRejectedWith400() {
         given()
                 .spec(api)

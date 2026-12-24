@@ -1,0 +1,4 @@
+method,path,allowedMethods
+PATCH,/api/bookings/1,GET DELETE
+PUT,/api/bookings,GET POST
+DELETE,/api/tables,GET POST

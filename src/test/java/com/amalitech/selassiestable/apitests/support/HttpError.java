@@ -6,6 +6,7 @@ import java.net.HttpURLConnection;
 public enum HttpError {
     BAD_REQUEST(HttpURLConnection.HTTP_BAD_REQUEST, "Bad Request"),
     NOT_FOUND(HttpURLConnection.HTTP_NOT_FOUND, "Not Found"),
+    METHOD_NOT_ALLOWED(HttpURLConnection.HTTP_BAD_METHOD, "Method Not Allowed"),
     CONFLICT(HttpURLConnection.HTTP_CONFLICT, "Conflict"),
     GONE(HttpURLConnection.HTTP_GONE, "Gone"),
     UNSUPPORTED_MEDIA_TYPE(HttpURLConnection.HTTP_UNSUPPORTED_TYPE, "Unsupported Media Type"),
