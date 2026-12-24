@@ -93,7 +93,7 @@ Together these cover GET, POST, PUT and DELETE.
   | Booking start time | not in the past, not after 22:00 | 22:00, 22:01, earlier today |
   | Clash window (existing seating at 19:00) | under 2 hours apart clashes | 17:00, 17:01, 19:00, 20:59, 21:00 |
   | `guestName` | 1 to 100 characters | blank, 1, 100, 101 |
-  | Booking `phone` | 7 to 15 digits, starts with 0 or + and a country code | 6 digits, 7 digits, 15 digits, 16 digits, letters |
+  | Booking `phone` | 7 to 15 digits, starts with 0 or + and a country code | 6, 7, 15 and 16 digits, after a 0 and after a +; letters; + with a 0 country code |
   | `Idempotency-Key` | 1 to 255 characters | missing, blank, 255, 256 |
   | Table `seats` | 1 to 20 | 0, 1, 20, 21 |
   | Table `label`, `area` | 1 to 100 characters | blank, 100, 101 |
@@ -172,13 +172,13 @@ fail results are not copied into this table.
 | ID | Scenario and steps | Type | Precondition | Test data | Expected result |
 |---|---|---|---|---|---|
 | TC-BKG-01 | Book a free table | Positive | Own table | Valid booking | 201; `Location` ends `/api/bookings/{id}`; body has `id`, sent fields, `status: CONFIRMED`; no `Idempotent-Replayed` header; `GET` of `Location` returns the same body |
-| TC-BKG-02 | Valid values at the field limits | Edge | Own table with 20 seats | `testdata/bookings/valid-cases.json`: partySize 1, 20; name of 100 characters; phone of 7 or 15 digits, or with a country code | 201 for each; body echoes the sent fields |
+| TC-BKG-02 | Valid values at the field limits | Edge | Own table with 20 seats | `testdata/bookings/valid-cases.json`: partySize 1, 20; name of 100 characters; phone of 7 or 15 digits after a 0 or a +, or with a country code | 201 for each; body echoes the sent fields |
 | TC-BKG-03 | Party size outside 1 to 20 | Negative | Own table | partySize 0, 21 | 400 `VALIDATION_FAILED`; `fields.partySize` present |
 | TC-BKG-04 | Party larger than the table | Negative | Own table, 4 seats | partySize 4 (201), 5 | 5: 422 `PARTY_TOO_LARGE` |
 | TC-BKG-05 | Date limits | Edge / Negative | Own table | yesterday, today + 90, today + 91 | today + 90: 201; others: 400 with `fields.date` |
 | TC-BKG-06 | Last seating limit | Edge / Negative | Own table | 22:00, 22:01 | 22:00: 201; 22:01: 400 with `fields.time` |
 | TC-BKG-07 | Start earlier today (in the past) | Negative | Own table | today, an hour before now | 400 `VALIDATION_FAILED` |
-| TC-BKG-08 | Missing or invalid fields, one at a time | Negative | Own table | `testdata/bookings/invalid-cases.json`: each required field missing; name blank or 101 characters; phone 6 or 16 digits, or letters; malformed date or time | 400; `fields` names the field |
+| TC-BKG-08 | Missing or invalid fields, one at a time | Negative | Own table | `testdata/bookings/invalid-cases.json`: each required field missing; name blank or 101 characters; phone of 6 or 16 digits after a 0 or a +, letters, or + with a 0 country code; malformed date or time | 400; `fields` names the field |
 | TC-BKG-09 | `Idempotency-Key` limits | Edge / Negative | Own table | key missing, blank, 255 characters, 256 characters | 255: 201; others: 400 with `fields.Idempotency-Key` |
 | **TC-BKG-10** | **Retry safety.** Send a valid booking. Send it again with the same key and the same body. List the bookings for that date | **Positive (P1)** | Own table | Valid booking, one key | Both 201 with the same `id`, body and `Location`; second response has `Idempotent-Replayed: true`; the date list holds exactly one booking for that table and time |
 | TC-BKG-11 | Retry with the same key and a reordered or re-spaced JSON body | Edge | Own table | Same values, fields in another order | 201, same `id`, `Idempotent-Replayed: true` |

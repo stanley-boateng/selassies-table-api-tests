@@ -4,5 +4,7 @@
   { "name": "guest name of 100 characters", "field": "guestName", "textLength": 100 },
   { "name": "phone of 7 digits", "field": "phone", "value": "0201234" },
   { "name": "phone of 15 digits", "field": "phone", "value": "020123456789012" },
-  { "name": "phone with country code", "field": "phone", "value": "+233200000002" }
+  { "name": "phone with country code", "field": "phone", "value": "+233200000002" },
+  { "name": "phone with + and 7 digits", "field": "phone", "value": "+2332000" },
+  { "name": "phone with + and 15 digits", "field": "phone", "value": "+233200000000000" }
 ]

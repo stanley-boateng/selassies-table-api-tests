@@ -12,6 +12,10 @@
   { "name": "phone of 6 digits", "field": "phone", "value": "020123" },
   { "name": "phone of 16 digits", "field": "phone", "value": "0201234567890123" },
   { "name": "phone not digits", "field": "phone", "value": "call me" },
+  { "name": "phone with + and 6 digits", "field": "phone", "value": "+233200" },
+  { "name": "phone with + and 16 digits", "field": "phone", "value": "+2332000000000000" },
+  { "name": "phone with + and letters", "field": "phone", "value": "+233abc0002" },
+  { "name": "phone with + and a 0 country code", "field": "phone", "value": "+0200000002" },
   { "name": "date not yyyy-MM-dd", "field": "date", "value": "24/12/2026" },
   { "name": "time not HH:mm", "field": "time", "value": "7pm" }
 ]
