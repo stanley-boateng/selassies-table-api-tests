@@ -1,0 +1,7 @@
+[
+  { "name": "1 seat", "field": "seats", "value": 1 },
+  { "name": "20 seats", "field": "seats", "value": 20 },
+  { "name": "label of 1 character", "field": "label", "textLength": 1 },
+  { "name": "label of 100 characters", "field": "label", "textLength": 100 },
+  { "name": "area of 100 characters", "field": "area", "textLength": 100 }
+]

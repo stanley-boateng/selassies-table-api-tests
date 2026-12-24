@@ -8,6 +8,10 @@ public final class ApiContract {
 
     /** Collection path of the tables. */
     public static final String TABLES = "/api/tables";
+    /** Path of one table. */
+    public static final String TABLE_BY_ID = TABLES + "/{id}";
+    /** Path of the free-table lookup. */
+    public static final String AVAILABILITY = TABLES + "/availability";
     /** Collection path of the legacy reservations. */
     public static final String RESERVATIONS = "/api/reservations";
     /** Collection path of the bookings. */

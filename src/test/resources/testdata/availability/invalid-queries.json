@@ -1,0 +1,10 @@
+[
+  { "name": "date missing", "field": "date", "missing": true },
+  { "name": "time missing", "field": "time", "missing": true },
+  { "name": "partySize missing", "field": "partySize", "missing": true },
+  { "name": "party of 0", "field": "partySize", "value": 0 },
+  { "name": "party of 21", "field": "partySize", "value": 21 },
+  { "name": "party size not a number", "field": "partySize", "value": "three" },
+  { "name": "date not yyyy-MM-dd", "field": "date", "value": "24/12/2026" },
+  { "name": "time not HH:mm", "field": "time", "value": "half seven" }
+]

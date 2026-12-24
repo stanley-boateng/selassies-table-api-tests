@@ -1,0 +1,12 @@
+[
+  { "name": "label missing", "field": "label", "missing": true },
+  { "name": "label only spaces", "field": "label", "value": "   " },
+  { "name": "label of 101 characters", "field": "label", "textLength": 101 },
+  { "name": "area missing", "field": "area", "missing": true },
+  { "name": "area empty", "field": "area", "value": "" },
+  { "name": "area of 101 characters", "field": "area", "textLength": 101 },
+  { "name": "seats missing", "field": "seats", "missing": true },
+  { "name": "0 seats", "field": "seats", "value": 0 },
+  { "name": "21 seats", "field": "seats", "value": 21 },
+  { "name": "seats not a number", "field": "seats", "value": "four" }
+]
