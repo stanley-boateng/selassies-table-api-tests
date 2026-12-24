@@ -24,7 +24,7 @@ public class RestaurantCalendar {
     }
 
     /** The restaurant's local date and time one hour ago, to the minute. */
-    public LocalDateTime anHourAgo() {
+    public LocalDateTime anHourAgoToTheMinute() {
         return LocalDateTime.now(clock).minusHours(1).truncatedTo(ChronoUnit.MINUTES);
     }
 }

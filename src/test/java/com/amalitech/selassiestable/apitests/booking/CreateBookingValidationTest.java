@@ -149,7 +149,7 @@ class CreateBookingValidationTest {
             + "400 VALIDATION_FAILED.")
     @Severity(SeverityLevel.NORMAL)
     void bookingInThePast_isRejectedWith400() {
-        LocalDateTime anHourAgo = calendar.anHourAgo();
+        LocalDateTime anHourAgo = calendar.anHourAgoToTheMinute();
         Slot slot = new Slot(tables.create(ApiContract.MAX_PARTY_SIZE),
                 anHourAgo.toLocalDate(), anHourAgo.toLocalTime());
 

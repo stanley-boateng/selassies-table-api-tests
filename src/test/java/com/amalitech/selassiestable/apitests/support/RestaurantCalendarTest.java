@@ -34,22 +34,22 @@ class RestaurantCalendarTest {
     }
 
     @Test
-    void anHourAgo_isInTheRestaurantsZone_andCutToTheMinute() {
+    void anHourAgoToTheMinute_isInTheRestaurantsZone_andHasNoSeconds() {
         // 18:45:30 UTC is 19:45:30 in Lagos (UTC+1).
         Clock clock = Clock.fixed(Instant.parse("2026-12-24T18:45:30Z"), ZoneId.of("Africa/Lagos"));
         RestaurantCalendar sut = new RestaurantCalendar(clock);
 
-        LocalDateTime result = sut.anHourAgo();
+        LocalDateTime result = sut.anHourAgoToTheMinute();
 
         assertEquals(LocalDateTime.of(2026, 12, 24, 18, 45), result);
     }
 
     @Test
-    void anHourAgo_fallsOnTheDayBefore_inTheFirstHourAfterMidnight() {
+    void anHourAgoToTheMinute_fallsOnTheDayBefore_inTheFirstHourAfterMidnight() {
         Clock clock = Clock.fixed(Instant.parse("2026-12-24T00:20:00Z"), ZoneId.of("UTC"));
         RestaurantCalendar sut = new RestaurantCalendar(clock);
 
-        LocalDateTime result = sut.anHourAgo();
+        LocalDateTime result = sut.anHourAgoToTheMinute();
 
         assertEquals(LocalDateTime.of(2026, 12, 23, 23, 20), result);
     }
