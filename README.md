@@ -64,9 +64,12 @@ code is the suite's result, and Allure results land in `target/allure-results`.
 `.github/workflows/api-tests.yml` runs on every push and pull request. It:
 
 1. builds and starts the API from `api/` and waits until it answers;
-2. runs `mvn test`, so a failing test fails the build;
+2. runs `mvn test` without the tests tagged `known-defect`, so any other failing test fails the
+   build; the `known-defect` tests (DEF-01) then run in their own step that reports but does
+   not gate;
 3. always generates the Allure report and uploads it, with the raw results, Surefire reports and
-   the API log, as the `api-test-results` artifact.
+   the API log, as the `api-test-results` artifact;
+4. in a second job, runs the same suite through `docker compose`.
 
 ## Postman
 
@@ -77,7 +80,14 @@ Import `postman/selassies-table.postman_collection.json` and
 npx newman run postman/selassies-table.postman_collection.json -e postman/local.postman_environment.json
 ```
 
+## Code style
+
+Java files use 4-space indentation, the convention of the API under test, rather than the
+Google Style default of 2. In REST Assured chains, `.when()` and `.then()` sit one level out so
+the given/when/then blocks stand out.
+
 ## Known defects
 
 [DEF-01](docs/defects.md#def-01): the API's OpenAPI document leaves out the 400 and 415 answers
-it gives. Two tests, TC-BKG-16 and TC-BKG-31, fail until the API documents them.
+it gives. Two tests, TC-BKG-16 and TC-BKG-31, fail until the API documents them. They are
+tagged `known-defect`; `mvn clean test` runs them, and CI runs them in a step that does not gate.

@@ -1,5 +1,6 @@
 # docker compose up --build --exit-code-from tests
 # Starts the API, runs the suite against it, and exits with the suite's result.
+# Allure results land in target/allure-results; the HTML report is built in CI or with npx.
 services:
   api:
     build: ./api

@@ -68,8 +68,8 @@ seeing it free and both booking it. I added TC-CON-01 and TC-CON-02:
   id, and every other answer is 409 `REQUEST_IN_PROGRESS` with `Retry-After`. One booking
   exists.
 
-`SimultaneousCalls` releases all calls from one start gate on virtual threads. Its own unit test
-proves the calls really overlap.
+`SimultaneousCalls` starts each call on a virtual thread and opens one start gate only once every
+call is waiting. Its own unit test proves the calls really overlap.
 
 A second improvement is the OpenAPI contract filter. Asserting on fields one by one cannot see a
 status or field the contract doesn't declare; the filter checks every response, and it found

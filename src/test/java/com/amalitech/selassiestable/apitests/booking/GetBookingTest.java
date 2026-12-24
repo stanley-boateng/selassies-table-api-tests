@@ -20,6 +20,7 @@ import io.restassured.path.json.JsonPath;
 import io.restassured.specification.RequestSpecification;
 import java.net.HttpURLConnection;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -78,6 +79,7 @@ class GetBookingTest {
             + "check fails this test until the API documents it.")
     @Severity(SeverityLevel.MINOR)
     @Issue("DEF-01")
+    @Tag("known-defect")
     void malformedId_isRejectedWith400() {
         given()
                 .spec(api)

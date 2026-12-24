@@ -28,6 +28,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -71,7 +72,7 @@ class CreateBookingValidationTest {
                         KEY_CHARACTER.repeat(ApiContract.MAX_KEY_LENGTH + 1)));
     }
 
-    @ParameterizedTest(name = "TC-BKG-03/08 [{index}] Invalid booking is rejected: {0}")
+    @ParameterizedTest(name = "TC-BKG-03 / TC-BKG-08 [{index}] Invalid booking is rejected: {0}")
     @MethodSource("invalidCases")
     @Description("Each missing or invalid field gets 400 VALIDATION_FAILED with the field "
             + "named in 'fields'.")
@@ -222,6 +223,7 @@ class CreateBookingValidationTest {
             + "until the API documents it.")
     @Severity(SeverityLevel.MINOR)
     @Issue("DEF-01")
+    @Tag("known-defect")
     void plainTextBody_isRejectedWith415() {
         Slot slot = bookings.slot(tables.create(ApiContract.MAX_PARTY_SIZE));
 

@@ -35,7 +35,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class ConcurrentBookingTest {
 
     private static final int SIMULTANEOUS_REQUESTS = 10;
-    private static final int ONE = 1;
+    private static final int EXPECTED_BOOKINGS = 1;
 
     private final RequestSpecification api;
     private final TableFixture tables;
@@ -64,14 +64,14 @@ class ConcurrentBookingTest {
         Map<Integer, Long> statuses = countBy(responses, Response::statusCode);
         assertAll(
                 () -> assertEquals(Map.of(
-                        HttpURLConnection.HTTP_CREATED, (long) ONE,
-                        HttpURLConnection.HTTP_CONFLICT, (long) SIMULTANEOUS_REQUESTS - ONE),
+                        HttpURLConnection.HTTP_CREATED, (long) EXPECTED_BOOKINGS,
+                        HttpURLConnection.HTTP_CONFLICT, (long) SIMULTANEOUS_REQUESTS - EXPECTED_BOOKINGS),
                         statuses, "responses by status"),
                 () -> assertEquals(Map.of(ApiContract.SLOT_TAKEN,
-                        (long) SIMULTANEOUS_REQUESTS - ONE), countBy(rejected(responses),
+                        (long) SIMULTANEOUS_REQUESTS - EXPECTED_BOOKINGS), countBy(rejected(responses),
                         response -> response.jsonPath().getString("code")),
                         "codes of the rejections"),
-                () -> assertEquals(ONE, bookings.countOnTable(slot), "bookings on the table"));
+                () -> assertEquals(EXPECTED_BOOKINGS, bookings.countOnTable(slot), "bookings on the table"));
     }
 
     @Test
@@ -91,12 +91,12 @@ class ConcurrentBookingTest {
 
         List<Response> rejected = rejected(responses);
         assertAll(
-                () -> assertEquals(ONE, countBy(confirmed(responses),
+                () -> assertEquals(EXPECTED_BOOKINGS, countBy(confirmed(responses),
                         response -> response.jsonPath().getLong("id")).size(),
                         "distinct booking ids among the 201s"),
                 () -> assertTrue(rejected.stream().allMatch(ConcurrentBookingTest::inProgress),
                         "every other answer is 409 REQUEST_IN_PROGRESS with Retry-After"),
-                () -> assertEquals(ONE, bookings.countOnTable(slot), "bookings on the table"));
+                () -> assertEquals(EXPECTED_BOOKINGS, bookings.countOnTable(slot), "bookings on the table"));
     }
 
     private Response post(String key, String body) {

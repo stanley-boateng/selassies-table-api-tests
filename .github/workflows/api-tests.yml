@@ -25,9 +25,15 @@ jobs:
       - name: Wait until the API answers
         run: curl -sf --retry 30 --retry-delay 2 --retry-connrefused http://localhost:8080/api/tables > /dev/null
 
-      # A failing test fails this step and the build.
+      # A failing test fails this step and the build. Tests tagged known-defect fail on
+      # purpose until a logged defect is fixed (docs/defects.md), so they run separately.
       - name: Run the API test suite
-        run: mvn -B test
+        run: mvn -B test -DexcludedGroups=known-defect
+
+      - name: Run the known-defect tests (reported, not gating)
+        if: always()
+        continue-on-error: true
+        run: mvn -B surefire:test -Dgroups=known-defect
 
       - uses: actions/setup-node@v4
         if: always()
@@ -48,3 +54,14 @@ jobs:
             target/allure-results
             target/surefire-reports
             api.log
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Same suite, run the way the Dockerfile and compose file describe.
+      - name: Run the suite in Docker
+        run: >
+          docker compose run --build --rm
+          -e MAVEN_ARGS=-DexcludedGroups=known-defect tests
