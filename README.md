@@ -48,7 +48,12 @@ Then open `target/allure-report/index.html`.
 | Setting | Default (`config.properties`) | Override |
 |---|---|---|
 | API base URL | `http://localhost:8080` | env `API_BASE_URL` or `-Dapi.baseUrl=...` |
+| API port | `8080` (the API's `server.port`) | env `SERVER_PORT` when starting the API |
 | Restaurant time zone | `Africa/Accra` | env `RESTAURANT_TIME_ZONE` |
+
+The base URL's port must match the API's port. CI and `docker-compose.yml` set both from one value
+(`SERVER_PORT` in the workflow, `API_PORT` in compose), so they cannot drift; the vendored copy in
+`api/` keeps its source's `application.properties` unchanged.
 
 ## Run with Docker
 
@@ -95,3 +100,5 @@ the given/when/then blocks stand out.
 [DEF-01](docs/defects.md#def-01): the API's OpenAPI document leaves out the 400 and 415 answers
 it gives. Two tests, TC-BKG-16 and TC-BKG-31, fail until the API documents them. They are
 tagged `known-defect`; `mvn clean test` runs them, and CI runs them in a step that does not gate.
+They assert the API's correct behaviour, not the defect, so they pass unchanged once it is fixed.
+The fix is due before the January 2027 live review.

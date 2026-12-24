@@ -16,6 +16,7 @@ a defect stays open, and its tests stay failing, until the API is fixed.
 | Severity | Minor: the API behaves correctly; its contract is incomplete |
 | Priority | Medium: clients and tests built from the spec treat these answers as unknown |
 | Status | Open |
+| Target | Fixed before the January 2027 live review |
 | Found | 2026-12-24 |
 | Environment | API on `main` at commit `637857e`, run locally on port 8080; OpenAPI document from `/v3/api-docs` (copy in `src/test/resources/openapi/selassies-table-api.json`) |
 | Found by | TC-GEN-03 (every response checked against the OpenAPI document), in TC-BKG-31 and TC-BKG-16 |
@@ -60,12 +61,14 @@ on 2026-12-24:
 The suite's tests reach two of these routes, so two tests fail: TC-BKG-31
 (`GetBookingTest.malformedId_isRejectedWith400`) and TC-BKG-16
 (`CreateBookingValidationTest.plainTextBody_isRejectedWith415`). Both carry the Allure link
-`DEF-01`.
+`DEF-01`. Each asserts the API's correct behaviour, the 400 or 415 with the `ApiError` body,
+not the defect: they fail only on the OpenAPI contract check, and they pass with no change once
+the document lists these statuses.
 
 **Suggested fix.** Spring raises both errors before a controller runs, so one springdoc
 `OpenApiCustomizer` can add a 400 to every operation with a path id and a 415 to every
 operation with a request body, both pointing at the `ApiError` schema. Then extend the API's
-`ApiSpecTest` to expect them and regenerate `docs/openapi.json`.
+`ApiSpecTest` to expect them and regenerate its `docs/openapi.json`, both in the API repository.
 
 **Retest.** Refresh `src/test/resources/openapi/selassies-table-api.json` from the fixed API's
 `/v3/api-docs` and run `mvn clean test`; TC-BKG-31 and TC-BKG-16 should pass.
