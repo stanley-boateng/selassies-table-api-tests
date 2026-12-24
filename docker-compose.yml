@@ -1,14 +1,17 @@
 # docker compose up --build --exit-code-from tests
 # Starts the API, runs the suite against it, and exits with the suite's result.
 # Allure results land in target/allure-results; the HTML report is built in CI or with npx.
+# API_PORT (default 8080) sets the API's port and the suite's base URL together.
 services:
   api:
     build: ./api
+    environment:
+      SERVER_PORT: ${API_PORT:-8080}
   tests:
     build: .
     depends_on:
       - api
     environment:
-      API_BASE_URL: http://api:8080
+      API_BASE_URL: http://api:${API_PORT:-8080}
     volumes:
       - ./target/allure-results:/suite/target/allure-results
